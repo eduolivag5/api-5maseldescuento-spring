@@ -1,19 +1,67 @@
 package com.cincomaseldescuento.api.service;
 
 import com.cincomaseldescuento.api.model.Articulo;
+import com.cincomaseldescuento.api.model.EstadisticaArticulo;
 import com.cincomaseldescuento.api.repository.ArticuloRepository;
+import com.cincomaseldescuento.api.repository.EstadisticaArticuloRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ArticuloService {
 
     @Autowired
     private ArticuloRepository articuloRepository;
+
+    @Autowired
+    private EstadisticaArticuloRepository estadisticaArticuloRepository;
+
+    // ==========================================
+    // AQUÍ ESTÁ EL DTO Y SU CONSTRUCTOR ACTUALIZADO
+    // ==========================================
+    public static class ArticuloConStatsDTO {
+        private Articulo articulo;
+        private EstadisticaArticulo estadisticas;
+
+        public ArticuloConStatsDTO(Articulo articulo, EstadisticaArticulo estadisticas) {
+            this.articulo = articulo;
+            if (estadisticas != null) {
+                this.estadisticas = estadisticas;
+            } else {
+                // Si no tiene estadísticas creadas todavía, le asignamos valores por defecto con setters
+                EstadisticaArticulo porDefecto = new EstadisticaArticulo();
+                porDefecto.setArticuloId(articulo.getId());
+                porDefecto.setVistas(0L);
+                this.estadisticas = porDefecto;
+            }
+        }
+
+        public Articulo getArticulo() { return articulo; }
+        public EstadisticaArticulo getEstadisticas() { return estadisticas; }
+    }
+
+    public List<ArticuloConStatsDTO> findAllWithStats() {
+        List<Articulo> articulos = articuloRepository.findAll();
+        return articulos.stream().map(articulo -> {
+            EstadisticaArticulo stats = estadisticaArticuloRepository.findByArticuloId(articulo.getId()).orElse(null);
+            return new ArticuloConStatsDTO(articulo, stats);
+        }).collect(Collectors.toList());
+    }
+
+    public Optional<ArticuloConStatsDTO> findByIdWithStats(Long id) {
+        Optional<Articulo> articuloOpt = articuloRepository.findById(id);
+        if (articuloOpt.isPresent()) {
+            Articulo articulo = articuloOpt.get();
+            EstadisticaArticulo stats = estadisticaArticuloRepository.findByArticuloId(id).orElse(null);
+            return Optional.of(new ArticuloConStatsDTO(articulo, stats));
+        }
+        return Optional.empty();
+    }
 
     public List<Articulo> findAll() {
         return articuloRepository.findAll();

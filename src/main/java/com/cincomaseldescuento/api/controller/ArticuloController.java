@@ -22,18 +22,18 @@ public class ArticuloController {
     private ArticuloService articuloService;
 
     @GetMapping
-    @Operation(summary = "Obtener todos los artículos")
-    public ResponseEntity<ApiResponse<List<Articulo>>> getAllArticulos(HttpServletRequest request) {
-        List<Articulo> articulos = articuloService.findAll();
-        return ResponseEntity.ok(ApiResponse.success(articulos, "Artículos recuperados con éxito", request.getRequestURI()));
+    @Operation(summary = "Obtener todos los artículos con sus estadísticas")
+    public ResponseEntity<ApiResponse<List<ArticuloService.ArticuloConStatsDTO>>> getAllArticulos(HttpServletRequest request) {
+        List<ArticuloService.ArticuloConStatsDTO> articulosConStats = articuloService.findAllWithStats();
+        return ResponseEntity.ok(ApiResponse.success(articulosConStats, "Artículos y estadísticas recuperados con éxito", request.getRequestURI()));
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Obtener un artículo por ID")
-    public ResponseEntity<ApiResponse<Articulo>> getArticuloById(@PathVariable Long id, HttpServletRequest request) {
-        Articulo articulo = articuloService.findById(id)
+    @Operation(summary = "Obtener un artículo por ID con sus estadísticas")
+    public ResponseEntity<ApiResponse<ArticuloService.ArticuloConStatsDTO>> getArticuloById(@PathVariable Long id, HttpServletRequest request) {
+        ArticuloService.ArticuloConStatsDTO articuloConStats = articuloService.findByIdWithStats(id)
                 .orElseThrow(() -> new RuntimeException("Artículo no encontrado con id " + id));
-        return ResponseEntity.ok(ApiResponse.success(articulo, "Artículo encontrado", request.getRequestURI()));
+        return ResponseEntity.ok(ApiResponse.success(articuloConStats, "Artículo y estadísticas encontrados", request.getRequestURI()));
     }
 
     @PostMapping
