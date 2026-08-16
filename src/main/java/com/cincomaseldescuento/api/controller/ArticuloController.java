@@ -1,0 +1,60 @@
+package com.cincomaseldescuento.api.controller;
+
+import com.cincomaseldescuento.api.dto.ApiResponse;
+import com.cincomaseldescuento.api.model.Articulo;
+import com.cincomaseldescuento.api.service.ArticuloService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/articulos")
+@CrossOrigin(origins = "*")
+@Tag(name = "Artículos", description = "Endpoints para la gestión completa de artículos")
+public class ArticuloController {
+
+    @Autowired
+    private ArticuloService articuloService;
+
+    @GetMapping
+    @Operation(summary = "Obtener todos los artículos")
+    public ResponseEntity<ApiResponse<List<Articulo>>> getAllArticulos(HttpServletRequest request) {
+        List<Articulo> articulos = articuloService.findAll();
+        return ResponseEntity.ok(ApiResponse.success(articulos, "Artículos recuperados con éxito", request.getRequestURI()));
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Obtener un artículo por ID")
+    public ResponseEntity<ApiResponse<Articulo>> getArticuloById(@PathVariable Long id, HttpServletRequest request) {
+        Articulo articulo = articuloService.findById(id)
+                .orElseThrow(() -> new RuntimeException("Artículo no encontrado con id " + id));
+        return ResponseEntity.ok(ApiResponse.success(articulo, "Artículo encontrado", request.getRequestURI()));
+    }
+
+    @PostMapping
+    @Operation(summary = "Crear un nuevo artículo")
+    public ResponseEntity<ApiResponse<Articulo>> createArticulo(@RequestBody Articulo articulo, HttpServletRequest request) {
+        Articulo saved = articuloService.save(articulo);
+        return ResponseEntity.ok(ApiResponse.success(saved, "Artículo creado correctamente", request.getRequestURI()));
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Actualizar un artículo existente")
+    public ResponseEntity<ApiResponse<Articulo>> updateArticulo(@PathVariable Long id, @RequestBody Articulo articuloDetails, HttpServletRequest request) {
+        Articulo updated = articuloService.update(id, articuloDetails);
+        return ResponseEntity.ok(ApiResponse.success(updated, "Artículo actualizado correctamente", request.getRequestURI()));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Eliminar un artículo")
+    public ResponseEntity<ApiResponse<Void>> deleteArticulo(@PathVariable Long id, HttpServletRequest request) {
+        articuloService.findById(id).orElseThrow(() -> new RuntimeException("Artículo no encontrado con id " + id));
+        articuloService.delete(id);
+        return ResponseEntity.ok(ApiResponse.success(null, "Artículo eliminado correctamente", request.getRequestURI()));
+    }
+}
