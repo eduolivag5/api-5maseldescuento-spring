@@ -46,8 +46,11 @@ public class ArticuloService {
     }
 
     public List<ArticuloConStatsDTO> findAllWithStats() {
-        List<Articulo> articulos = articuloRepository.findAll();
+        // Usamos el nuevo método que hace el join fetch
+        List<Articulo> articulos = articuloRepository.findAllWithImagen();
+
         return articulos.stream().map(articulo -> {
+            // Al usar join fetch, articulo.getImagen() ya contendrá los datos
             EstadisticaArticulo stats = estadisticaArticuloRepository.findByArticuloId(articulo.getId()).orElse(null);
             return new ArticuloConStatsDTO(articulo, stats);
         }).collect(Collectors.toList());
@@ -83,7 +86,6 @@ public class ArticuloService {
             articulo.setSlug(articuloDetails.getSlug());
             articulo.setResumen(articuloDetails.getResumen());
             articulo.setContenido(articuloDetails.getContenido());
-            articulo.setImagenPortada(articuloDetails.getImagenPortada());
             articulo.setPublicado(articuloDetails.getPublicado());
             articulo.setCategoria(articuloDetails.getCategoria());
             articulo.setTipoArticulo(articuloDetails.getTipoArticulo());

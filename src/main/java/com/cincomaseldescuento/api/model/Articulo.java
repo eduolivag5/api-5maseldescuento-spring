@@ -25,22 +25,21 @@ public class Articulo {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String contenido;
 
-    @Column(name = "imagen_portada")
-    private String imagenPortada;
+    // Relación con la tabla Imagenes
+    @ManyToOne(fetch = FetchType.EAGER) // EAGER garantiza que traiga la imagen siempre
+    @JoinColumn(name = "imagen_id")
+    private Imagen imagen;
 
     private Boolean publicado = false;
 
-    // Relación Many-to-One con Categoria
     @ManyToOne
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
 
-    // Relación Many-to-One con TipoArticulo
     @ManyToOne
     @JoinColumn(name = "tipo_articulo_id")
     private TipoArticulo tipoArticulo;
 
-    // Relación Many-to-One con Usuario
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
@@ -50,4 +49,15 @@ public class Articulo {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt = LocalDateTime.now();
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }
