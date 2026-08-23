@@ -74,6 +74,11 @@ public class ArticuloService {
         return articuloRepository.findById(id);
     }
 
+    // Nuevo método para buscar por slug (requiere que el repositorio disponga de findBySlug)
+    public Optional<Articulo> findBySlug(String slug) {
+        return articuloRepository.findBySlug(slug);
+    }
+
     public Articulo save(Articulo articulo) {
         articulo.setCreatedAt(LocalDateTime.now());
         articulo.setUpdatedAt(LocalDateTime.now());

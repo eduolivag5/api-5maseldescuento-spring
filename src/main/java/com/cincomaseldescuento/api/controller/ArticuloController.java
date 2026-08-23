@@ -36,6 +36,14 @@ public class ArticuloController {
         return ResponseEntity.ok(ApiResponse.success(articuloConStats, "Artículo y estadísticas encontrados", request.getRequestURI()));
     }
 
+    @GetMapping("/slug/{slug}")
+    @Operation(summary = "Obtener un artículo por su slug")
+    public ResponseEntity<ApiResponse<Articulo>> getArticuloBySlug(@PathVariable String slug, HttpServletRequest request) {
+        Articulo articulo = articuloService.findBySlug(slug)
+                .orElseThrow(() -> new RuntimeException("Artículo no encontrado con slug: " + slug));
+        return ResponseEntity.ok(ApiResponse.success(articulo, "Artículo encontrado por slug", request.getRequestURI()));
+    }
+
     @PostMapping
     @Operation(summary = "Crear un nuevo artículo")
     public ResponseEntity<ApiResponse<Articulo>> createArticulo(@RequestBody Articulo articulo, HttpServletRequest request) {
