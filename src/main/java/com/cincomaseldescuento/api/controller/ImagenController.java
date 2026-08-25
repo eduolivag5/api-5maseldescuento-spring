@@ -1,14 +1,14 @@
 package com.cincomaseldescuento.api.controller;
 
+import com.cincomaseldescuento.api.dto.ApiResponse;
 import com.cincomaseldescuento.api.model.Imagen;
 import com.cincomaseldescuento.api.service.ImagenService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/galeria")
@@ -22,64 +22,98 @@ public class ImagenController {
     }
 
     @GetMapping
-    public List<Imagen> listar() {
-        return imagenService.listarTodas();
+    public ResponseEntity<ApiResponse<List<Imagen>>> listar(HttpServletRequest request) {
+        List<Imagen> imagenes = imagenService.listarTodas();
+        ApiResponse<List<Imagen>> response = ApiResponse.success(
+                imagenes,
+                "Listado de imágenes obtenido correctamente",
+                request.getRequestURI()
+        );
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Imagen> obtenerPorId(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Imagen>> obtenerPorId(@PathVariable Long id, HttpServletRequest request) {
         return imagenService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .map(imagen -> ResponseEntity.ok(
+                        ApiResponse.success(imagen, "Imagen encontrada", request.getRequestURI())
+                ))
+                .orElse(ResponseEntity.status(404).body(
+                        ApiResponse.error("No se encontró la imagen con ID: " + id, request.getRequestURI())
+                ));
     }
 
     @PostMapping
-    public ResponseEntity<Imagen> subir(
+    public ResponseEntity<ApiResponse<Imagen>> subir(
             @RequestParam("file") MultipartFile file,
             @RequestParam("nombre") String nombre,
-            @RequestParam(value = "etiquetas", required = false) String etiquetas) { // AÑADE required = false
+            @RequestParam(value = "etiquetas", required = false) String etiquetas,
+            HttpServletRequest request) {
         try {
             Imagen guardada = imagenService.subirYGuardar(file, nombre, etiquetas);
-            return ResponseEntity.ok(guardada);
+            ApiResponse<Imagen> response = ApiResponse.success(
+                    guardada,
+                    "Imagen subida correctamente",
+                    request.getRequestURI()
+            );
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
-            e.printStackTrace(); // Útil para ver el error exacto en consola
-            return ResponseEntity.status(500).build();
+            e.printStackTrace();
+            ApiResponse<Imagen> errorResponse = ApiResponse.error(
+                    "Error al subir la imagen: " + e.getMessage(),
+                    request.getRequestURI()
+            );
+            return ResponseEntity.status(500).body(errorResponse);
         }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Imagen> actualizar(@PathVariable Long id, @RequestBody Imagen imagenDetails) {
+    public ResponseEntity<ApiResponse<Imagen>> actualizar(
+            @PathVariable Long id,
+            @RequestBody Imagen imagenDetails,
+            HttpServletRequest request) {
         return imagenService.obtenerPorId(id)
                 .map(imagenExistente -> {
                     imagenExistente.setNombre(imagenDetails.getNombre());
                     imagenExistente.setUrl(imagenDetails.getUrl());
                     imagenExistente.setEtiquetas(imagenDetails.getEtiquetas());
-                    return ResponseEntity.ok(imagenService.guardar(imagenExistente));
+                    Imagen actualizada = imagenService.guardar(imagenExistente);
+
+                    return ResponseEntity.ok(
+                            ApiResponse.success(actualizada, "Imagen actualizada correctamente", request.getRequestURI())
+                    );
                 })
-                .orElse(ResponseEntity.notFound().build());
+                .orElse(ResponseEntity.status(404).body(
+                        ApiResponse.error("No se encontró la imagen con ID: " + id, request.getRequestURI())
+                ));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> eliminar(@PathVariable Long id) {
-        Map<String, Object> response = new HashMap<>();
-
+    public ResponseEntity<ApiResponse<Void>> eliminar(@PathVariable Long id, HttpServletRequest request) {
         try {
             boolean eliminado = imagenService.eliminarImagenConCloudinary(id);
 
             if (eliminado) {
-                response.put("success", true);
-                response.put("message", "Imagen eliminada de Cloudinary y la base de datos.");
+                ApiResponse<Void> response = ApiResponse.success(
+                        null,
+                        "Imagen eliminada de Cloudinary y la base de datos.",
+                        request.getRequestURI()
+                );
                 return ResponseEntity.ok(response);
             } else {
-                response.put("success", false);
-                response.put("message", "No se encontró la imagen con ID: " + id);
+                ApiResponse<Void> response = ApiResponse.error(
+                        "No se encontró la imagen con ID: " + id,
+                        request.getRequestURI()
+                );
                 return ResponseEntity.status(404).body(response);
             }
 
         } catch (Exception e) {
             e.printStackTrace();
-            response.put("success", false);
-            response.put("message", "Error al eliminar la imagen: " + e.getMessage());
+            ApiResponse<Void> response = ApiResponse.error(
+                    "Error al eliminar la imagen: " + e.getMessage(),
+                    request.getRequestURI()
+            );
             return ResponseEntity.status(500).body(response);
         }
     }
