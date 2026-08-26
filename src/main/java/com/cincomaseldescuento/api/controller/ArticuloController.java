@@ -1,6 +1,8 @@
 package com.cincomaseldescuento.api.controller;
 
 import com.cincomaseldescuento.api.dto.ApiResponse;
+import com.cincomaseldescuento.api.dto.ArticuloConStatsDTO;
+import com.cincomaseldescuento.api.dto.ArticuloResumenDTO;
 import com.cincomaseldescuento.api.model.Articulo;
 import com.cincomaseldescuento.api.service.ArticuloService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,16 +24,25 @@ public class ArticuloController {
     private ArticuloService articuloService;
 
     @GetMapping
-    @Operation(summary = "Obtener todos los artículos con sus estadísticas")
-    public ResponseEntity<ApiResponse<List<ArticuloService.ArticuloConStatsDTO>>> getAllArticulos(HttpServletRequest request) {
-        List<ArticuloService.ArticuloConStatsDTO> articulosConStats = articuloService.findAllWithStats();
-        return ResponseEntity.ok(ApiResponse.success(articulosConStats, "Artículos y estadísticas recuperados con éxito", request.getRequestURI()));
+    @Operation(summary = "Obtener listado resumido de artículos (sin contenido pesado ni estadísticas)")
+    public ResponseEntity<ApiResponse<List<ArticuloResumenDTO>>> getAllArticulos(
+            @RequestParam(required = false) Integer limit,
+            HttpServletRequest request) {
+
+        // Llamamos al nuevo método limpio del servicio
+        List<ArticuloResumenDTO> articulosResumen = articuloService.findAllResumen(limit);
+
+        String mensaje = (limit != null)
+                ? "Los " + limit + " artículos más recientes recuperados con éxito"
+                : "Listado de artículos recuperado con éxito";
+
+        return ResponseEntity.ok(ApiResponse.success(articulosResumen, mensaje, request.getRequestURI()));
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Obtener un artículo por ID con sus estadísticas")
-    public ResponseEntity<ApiResponse<ArticuloService.ArticuloConStatsDTO>> getArticuloById(@PathVariable Long id, HttpServletRequest request) {
-        ArticuloService.ArticuloConStatsDTO articuloConStats = articuloService.findByIdWithStats(id)
+    @Operation(summary = "Obtener un artículo por ID con sus estadísticas y contenido completo")
+    public ResponseEntity<ApiResponse<ArticuloConStatsDTO>> getArticuloById(@PathVariable Long id, HttpServletRequest request) {
+        ArticuloConStatsDTO articuloConStats = articuloService.findByIdWithStats(id)
                 .orElseThrow(() -> new RuntimeException("Artículo no encontrado con id " + id));
         return ResponseEntity.ok(ApiResponse.success(articuloConStats, "Artículo y estadísticas encontrados", request.getRequestURI()));
     }

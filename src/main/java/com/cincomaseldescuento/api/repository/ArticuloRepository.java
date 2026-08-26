@@ -16,4 +16,8 @@ public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
 
     @Query("SELECT a FROM Articulo a LEFT JOIN FETCH a.imagen")
     List<Articulo> findAllWithImagen();
+
+    // NUEVO: Traer todos ordenados por fecha descendente (para el límite)
+    @Query("SELECT a FROM Articulo a LEFT JOIN FETCH a.imagen ORDER BY a.createdAt DESC")
+    List<Articulo> findAllOrderedByCreatedAtDesc();
 }

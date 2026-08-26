@@ -44,8 +44,14 @@ public class ImagenService {
         ));
     }
 
-    public List<Imagen> listarTodas() {
-        return imagenRepository.findAll();
+    public List<Imagen> listarTodas(Integer limit) {
+        List<Imagen> imagenes = imagenRepository.findAllOrderedByDesc();
+
+        if (limit != null && limit > 0) {
+            return imagenes.stream().limit(limit).toList();
+        }
+
+        return imagenes;
     }
 
     public Optional<Imagen> obtenerPorId(Long id) {
@@ -57,6 +63,13 @@ public class ImagenService {
     }
 
     public Imagen subirYGuardar(MultipartFile file, String nombre, String etiquetasRaw) throws Exception {
+        // 0. Comprobar si ya existe una imagen registrada con ese mismo nombre
+        Optional<Imagen> imagenExistente = imagenRepository.findByNombre(nombre);
+        if (imagenExistente.isPresent()) {
+            // Si ya existe, no se vuelve a subir a Cloudinary y se retorna la existente
+            return imagenExistente.get();
+        }
+
         // 1. Subir a Cloudinary
         Map uploadResult = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.emptyMap());
         String url = (String) uploadResult.get("secure_url");
@@ -67,7 +80,7 @@ public class ImagenService {
             listaEtiquetas = java.util.Arrays.stream(etiquetasRaw.split(","))
                     .map(String::trim)
                     .filter(t -> !t.isEmpty())
-                    .toList(); // Usa .collect(Collectors.toList()) si usas Java 8-15
+                    .toList();
         }
 
         // 3. Crear objeto y guardar en DB

@@ -1,5 +1,7 @@
 package com.cincomaseldescuento.api.service;
 
+import com.cincomaseldescuento.api.dto.ArticuloConStatsDTO;
+import com.cincomaseldescuento.api.dto.ArticuloResumenDTO;
 import com.cincomaseldescuento.api.model.Articulo;
 import com.cincomaseldescuento.api.model.EstadisticaArticulo;
 import com.cincomaseldescuento.api.repository.ArticuloRepository;
@@ -11,6 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class ArticuloService {
@@ -21,41 +24,20 @@ public class ArticuloService {
     @Autowired
     private EstadisticaArticuloRepository estadisticaArticuloRepository;
 
-    // ==========================================
-    // AQUÍ ESTÁ EL DTO Y SU CONSTRUCTOR ACTUALIZADO
-    // ==========================================
-    public static class ArticuloConStatsDTO {
-        private Articulo articulo;
-        private EstadisticaArticulo estadisticas;
+    // 1. Listado general con soporte de límite y DTO resumido (sin contenido denso)
+    public List<ArticuloResumenDTO> findAllResumen(Integer limit) {
+        List<Articulo> articulos = articuloRepository.findAllOrderedByCreatedAtDesc();
 
-        public ArticuloConStatsDTO(Articulo articulo, EstadisticaArticulo estadisticas) {
-            this.articulo = articulo;
-            if (estadisticas != null) {
-                this.estadisticas = estadisticas;
-            } else {
-                // Si no tiene estadísticas creadas todavía, le asignamos valores por defecto con setters
-                EstadisticaArticulo porDefecto = new EstadisticaArticulo();
-                porDefecto.setArticuloId(articulo.getId());
-                porDefecto.setVistas(0L);
-                this.estadisticas = porDefecto;
-            }
+        Stream<Articulo> stream = articulos.stream();
+
+        if (limit != null && limit > 0) {
+            stream = stream.limit(limit);
         }
 
-        public Articulo getArticulo() { return articulo; }
-        public EstadisticaArticulo getEstadisticas() { return estadisticas; }
+        return stream.map(ArticuloResumenDTO::new).collect(Collectors.toList());
     }
 
-    public List<ArticuloConStatsDTO> findAllWithStats() {
-        // Usamos el nuevo método que hace el join fetch
-        List<Articulo> articulos = articuloRepository.findAllWithImagen();
-
-        return articulos.stream().map(articulo -> {
-            // Al usar join fetch, articulo.getImagen() ya contendrá los datos
-            EstadisticaArticulo stats = estadisticaArticuloRepository.findByArticuloId(articulo.getId()).orElse(null);
-            return new ArticuloConStatsDTO(articulo, stats);
-        }).collect(Collectors.toList());
-    }
-
+    // 2. Detalle completo por ID con DTO original (incluye contenido completo)
     public Optional<ArticuloConStatsDTO> findByIdWithStats(Long id) {
         Optional<Articulo> articuloOpt = articuloRepository.findById(id);
         if (articuloOpt.isPresent()) {
@@ -74,7 +56,7 @@ public class ArticuloService {
         return articuloRepository.findById(id);
     }
 
-    // Nuevo método para buscar por slug (requiere que el repositorio disponga de findBySlug)
+    // Método para buscar por slug
     public Optional<Articulo> findBySlug(String slug) {
         return articuloRepository.findBySlug(slug);
     }

@@ -22,11 +22,19 @@ public class ImagenController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<Imagen>>> listar(HttpServletRequest request) {
-        List<Imagen> imagenes = imagenService.listarTodas();
+    public ResponseEntity<ApiResponse<List<Imagen>>> listar(
+            @RequestParam(required = false) Integer limit,
+            HttpServletRequest request) {
+
+        List<Imagen> imagenes = imagenService.listarTodas(limit);
+
+        String mensaje = (limit != null)
+                ? "Las " + limit + " imágenes más recientes obtenidas correctamente"
+                : "Listado de imágenes obtenido correctamente";
+
         ApiResponse<List<Imagen>> response = ApiResponse.success(
                 imagenes,
-                "Listado de imágenes obtenido correctamente",
+                mensaje,
                 request.getRequestURI()
         );
         return ResponseEntity.ok(response);
