@@ -24,17 +24,20 @@ public class ArticuloController {
     private ArticuloService articuloService;
 
     @GetMapping
-    @Operation(summary = "Obtener listado resumido de artículos (sin contenido pesado ni estadísticas)")
+    @Operation(summary = "Obtener listado resumido de artículos con filtros opcionales por límite, categoría y tipo de artículo")
     public ResponseEntity<ApiResponse<List<ArticuloResumenDTO>>> getAllArticulos(
             @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Long categoria,
+            @RequestParam(required = false) Long tipoArticulo,
             HttpServletRequest request) {
 
-        // Llamamos al nuevo método limpio del servicio
-        List<ArticuloResumenDTO> articulosResumen = articuloService.findAllResumen(limit);
+        // Llamamos al servicio pasando los parámetros con sus nuevos nombres
+        List<ArticuloResumenDTO> articulosResumen = articuloService.findAllResumen(limit, categoria, tipoArticulo);
 
-        String mensaje = (limit != null)
-                ? "Los " + limit + " artículos más recientes recuperados con éxito"
-                : "Listado de artículos recuperado con éxito";
+        String mensaje = "Listado de artículos recuperado con éxito";
+        if (limit != null) {
+            mensaje = "Los " + limit + " artículos más recientes recuperados con éxito";
+        }
 
         return ResponseEntity.ok(ApiResponse.success(articulosResumen, mensaje, request.getRequestURI()));
     }

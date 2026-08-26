@@ -25,8 +25,8 @@ public class ArticuloService {
     private EstadisticaArticuloRepository estadisticaArticuloRepository;
 
     // 1. Listado general con soporte de límite y DTO resumido (sin contenido denso)
-    public List<ArticuloResumenDTO> findAllResumen(Integer limit) {
-        List<Articulo> articulos = articuloRepository.findAllOrderedByCreatedAtDesc();
+    public List<ArticuloResumenDTO> findAllResumen(Integer limit, Long categoria, Long tipoArticulo) {
+        List<Articulo> articulos = articuloRepository.findByFiltersOrderedByCreatedAtDesc(categoria, tipoArticulo);
 
         Stream<Articulo> stream = articulos.stream();
 
@@ -35,6 +35,11 @@ public class ArticuloService {
         }
 
         return stream.map(ArticuloResumenDTO::new).collect(Collectors.toList());
+    }
+
+    // Sobrecarga por compatibilidad si se llama sin filtros
+    public List<ArticuloResumenDTO> findAllResumen(Integer limit) {
+        return findAllResumen(limit, null, null);
     }
 
     // 2. Detalle completo por ID con DTO original (incluye contenido completo)
