@@ -80,6 +80,7 @@ public class ArticuloService {
             articulo.setContenido(articuloDetails.getContenido());
             articulo.setPublicado(articuloDetails.getPublicado());
             articulo.setCategoria(articuloDetails.getCategoria());
+            articulo.setBadge(articuloDetails.getBadge());
             articulo.setTipoArticulo(articuloDetails.getTipoArticulo());
             articulo.setUsuario(articuloDetails.getUsuario());
             articulo.setUpdatedAt(LocalDateTime.now());

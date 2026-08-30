@@ -44,6 +44,9 @@ public class Articulo {
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
 
+    @Column
+    private String badge; // O private String etiquetaDestacada;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 

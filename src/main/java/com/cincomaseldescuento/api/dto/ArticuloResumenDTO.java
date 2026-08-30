@@ -12,6 +12,7 @@ public class ArticuloResumenDTO {
     private final String titulo;
     private final String slug;
     private final String resumen;
+    private final String badge;
     private final Boolean publicado;
     private final LocalDateTime createdAt;
 
@@ -30,6 +31,7 @@ public class ArticuloResumenDTO {
         this.titulo = articulo.getTitulo();
         this.slug = articulo.getSlug();
         this.resumen = articulo.getResumen();
+        this.badge = articulo.getBadge();
         this.publicado = articulo.getPublicado();
         this.createdAt = articulo.getCreatedAt();
 
